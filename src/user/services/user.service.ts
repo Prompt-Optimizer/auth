@@ -1,0 +1,35 @@
+import { Injectable } from '@nestjs/common';
+
+import { UserNotFoundError } from '../../common/errors/user-not-found.error';
+import { UserRepository } from '../infrastructure/user.repository';
+import { UserDocument } from '../infrastructure/user.schema';
+import { UserParams } from '../types/user-params.type';
+
+@Injectable()
+export class UserService {
+  constructor(private readonly userRepository: UserRepository) {}
+
+  create(userParams: UserParams): Promise<UserDocument> {
+    return this.userRepository.create(userParams);
+  }
+
+  async findByEmail(email: string): Promise<UserDocument> {
+    const user = await this.userRepository.findByEmail(email);
+    if (!user) {
+      throw new UserNotFoundError(email);
+    }
+    return user;
+  }
+
+  async findById(id: string): Promise<UserDocument> {
+    const user = await this.userRepository.findById(id);
+    if (!user) {
+      throw new UserNotFoundError();
+    }
+    return user;
+  }
+
+  async update(id: string, data: Partial<Omit<UserParams, 'email' | 'password'>>): Promise<void> {
+    await this.userRepository.update(id, data);
+  }
+}
