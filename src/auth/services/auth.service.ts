@@ -1,0 +1,70 @@
+import { Injectable } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+
+import { JwtPayload } from '@app/auth/types/jwt-payload.interface';
+import { Tokens } from '@app/auth/types/tokens.interface';
+import { SignInDto } from '@app/auth/ui/dto/sign-in.dto';
+import { SignUpDto } from '@app/auth/ui/dto/sign-up.dto';
+import { InvalidPasswordError } from '@app/common/errors/invalid-password.error';
+import { InvalidTokensError } from '@app/common/errors/invalid-tokens.error';
+import { UserExistsError } from '@app/common/errors/user-exists.error';
+import { ConfigService } from '@app/config/config.service';
+import { UserDocument } from '@app/user/infrastructure/user.schema';
+import { UserService } from '@app/user/services/user.service';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly userService: UserService,
+    private readonly configService: ConfigService,
+    private readonly jwtService: JwtService,
+  ) {}
+
+  async signUp(dto: SignUpDto): Promise<Tokens & { user: UserDocument }> {
+    const isUserExists = await this.userService.findByEmail(dto.email).catch(() => null);
+    if (isUserExists) {
+      throw new UserExistsError();
+    }
+    // TODO hash password
+    const user = await this.userService.create(dto);
+    const payload = { sub: user._id.toString() };
+    return {
+      accessToken: await this.jwtService.signAsync({ payload }),
+      refreshToken: await this.jwtService.signAsync(payload, { expiresIn: this.configService.jwt.expiresInRefresh }),
+      user,
+    };
+  }
+
+  async signIn(dto: SignInDto): Promise<Tokens & { user: UserDocument }> {
+    const user = await this.userService.findByEmail(dto.email);
+    // TODO hashing
+    if (user.password !== user.password) {
+      throw new InvalidPasswordError();
+    }
+    const payload = { sub: user._id.toString() };
+    return {
+      accessToken: await this.jwtService.signAsync(payload),
+      refreshToken: await this.jwtService.signAsync(payload, { expiresIn: this.configService.jwt.expiresInRefresh }),
+      user,
+    };
+  }
+
+  async refreshTokens(accessToken: string, refreshToken: string): Promise<Tokens & { userId: string }> {
+    try {
+      const accessPayload = await this.jwtService.verifyAsync<JwtPayload>(accessToken, {
+        ignoreExpiration: true,
+      });
+      const refreshPayload = await this.jwtService.verifyAsync<JwtPayload>(refreshToken);
+
+      return {
+        accessToken: await this.jwtService.signAsync(accessPayload),
+        refreshToken: await this.jwtService.signAsync(refreshPayload, {
+          expiresIn: this.configService.jwt.expiresInRefresh,
+        }),
+        userId: accessPayload.sub,
+      };
+    } catch (err) {
+      throw new InvalidTokensError();
+    }
+  }
+}

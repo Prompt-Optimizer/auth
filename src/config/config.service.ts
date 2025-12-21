@@ -7,11 +7,21 @@ export class ConfigService {
   mongo: {
     uri: string;
   };
+  jwt: {
+    secret: string;
+    expiresInAccess: number;
+    expiresInRefresh: number;
+  };
 
   constructor(private readonly nestConfigService: NestConfigService) {
-    this.port = this.nestConfigService.get('PORT') ?? 3000;
+    this.port = nestConfigService.get('PORT') ?? 3000;
     this.mongo = {
-      uri: this.nestConfigService.get('MONGO_URI')!,
+      uri: nestConfigService.get('MONGO_URI')!,
+    };
+    this.jwt = {
+      secret: nestConfigService.get('JWT_SECRET')!,
+      expiresInAccess: nestConfigService.get('JWT_EXPIRES_ACCESS')!,
+      expiresInRefresh: nestConfigService.get('JWT_EXPIRES_REFRESH')!,
     };
   }
 }
