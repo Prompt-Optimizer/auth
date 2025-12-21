@@ -1,0 +1,33 @@
+services:
+  auth:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '3001:3000'
+    command: npm run start:debug
+    volumes:
+      - ./:/usr/src/app
+    networks:
+      prompt_optimization_net:
+
+  mongodb:
+    image: mongo:8.0
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+      - MONGO_INITDB_DATABASE=mongodb
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      prompt_optimization_net:
+
+networks:
+  prompt_optimization_net:
+    name: prompt_optimization_net
+    external: true
+
+volumes:
+  mongodb_data:
