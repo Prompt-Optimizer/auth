@@ -3,9 +3,9 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { FastifyReply, FastifyRequest } from 'fastify';
 
+import { AuthHttpService } from '@app/auth/infrastructure/auth-http.service';
 import { AuthService } from '@app/auth/services/auth.service';
 import { JwtPayload } from '@app/auth/types/jwt-payload.interface';
-import { AuthHttpService } from '@app/auth/ui/auth-http.service';
 import { IS_PUBLIC_KEY } from '@app/common/decorators/public.decorator';
 
 @Injectable()
