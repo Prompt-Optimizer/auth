@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import argon2 from 'argon2';
 
 import { JwtPayload } from '@app/auth/types/jwt-payload.interface';
 import { Tokens } from '@app/auth/types/tokens.interface';
@@ -25,8 +26,8 @@ export class AuthService {
     if (isUserExists) {
       throw new UserExistsError();
     }
-    // TODO hash password
-    const user = await this.userService.create(dto);
+    const hashedPassword = await argon2.hash(dto.password);
+    const user = await this.userService.create({ ...dto, password: hashedPassword });
     const payload = { sub: user._id.toString() };
     return {
       accessToken: await this.jwtService.signAsync({ payload }),
@@ -37,8 +38,7 @@ export class AuthService {
 
   async signIn(dto: SignInDto): Promise<Tokens & { user: UserDocument }> {
     const user = await this.userService.findByEmail(dto.email);
-    // TODO hashing
-    if (user.password !== user.password) {
+    if (!(await argon2.verify(user.password, dto.password))) {
       throw new InvalidPasswordError();
     }
     const payload = { sub: user._id.toString() };

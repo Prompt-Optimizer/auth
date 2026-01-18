@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { UserNotFoundError } from '../../common/errors/user-not-found.error';
+import { UserNotFoundError } from '@app/common/errors/user-not-found.error';
+
 import { UserRepository } from '../infrastructure/user.repository';
 import { UserDocument } from '../infrastructure/user.schema';
 import { UserParams } from '../types/user-params.type';
@@ -29,7 +30,7 @@ export class UserService {
     return user;
   }
 
-  async update(id: string, data: Partial<Omit<UserParams, 'email' | 'password'>>): Promise<void> {
+  async update(id: string, data: Partial<Omit<UserParams, 'email'>>): Promise<void> {
     await this.userRepository.update(id, data);
   }
 }
