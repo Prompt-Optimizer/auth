@@ -6,9 +6,9 @@ import { JwtPayload } from '@app/auth/types/jwt-payload.interface';
 import { Tokens } from '@app/auth/types/tokens.interface';
 import { SignInDto } from '@app/auth/ui/dto/sign-in.dto';
 import { SignUpDto } from '@app/auth/ui/dto/sign-up.dto';
-import { InvalidPasswordError } from '@app/common/errors/invalid-password.error';
-import { InvalidTokensError } from '@app/common/errors/invalid-tokens.error';
-import { UserExistsError } from '@app/common/errors/user-exists.error';
+import { InvalidPasswordException } from '@app/common/exceptions/invalid-password.exception';
+import { InvalidTokensException } from '@app/common/exceptions/invalid-tokens.exception';
+import { UserExistsException } from '@app/common/exceptions/user-exists.exception';
 import { ConfigService } from '@app/config/config.service';
 import { UserDocument } from '@app/user/infrastructure/user.schema';
 import { UserService } from '@app/user/services/user.service';
@@ -24,7 +24,7 @@ export class AuthService {
   async signUp(dto: SignUpDto): Promise<Tokens & { user: UserDocument }> {
     const isUserExists = await this.userService.findByEmail(dto.email).catch(() => null);
     if (isUserExists) {
-      throw new UserExistsError();
+      throw new UserExistsException();
     }
     const hashedPassword = await argon2.hash(dto.password);
     const user = await this.userService.create({ ...dto, password: hashedPassword });
@@ -39,7 +39,7 @@ export class AuthService {
   async signIn(dto: SignInDto): Promise<Tokens & { user: UserDocument }> {
     const user = await this.userService.findByEmail(dto.email);
     if (!(await argon2.verify(user.password, dto.password))) {
-      throw new InvalidPasswordError();
+      throw new InvalidPasswordException();
     }
     const payload = { sub: user._id.toString() };
     return {
@@ -64,7 +64,7 @@ export class AuthService {
         userId: accessPayload.sub,
       };
     } catch (err) {
-      throw new InvalidTokensError();
+      throw new InvalidTokensException();
     }
   }
 }

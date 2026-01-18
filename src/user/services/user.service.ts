@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { UserNotFoundError } from '@app/common/errors/user-not-found.error';
+import { UserNotFoundException } from '@app/common/exceptions/user-not-found.exception';
 
 import { UserRepository } from '../infrastructure/user.repository';
 import { UserDocument } from '../infrastructure/user.schema';
@@ -17,7 +17,7 @@ export class UserService {
   async findByEmail(email: string): Promise<UserDocument> {
     const user = await this.userRepository.findByEmail(email);
     if (!user) {
-      throw new UserNotFoundError(email);
+      throw new UserNotFoundException(email);
     }
     return user;
   }
@@ -25,7 +25,7 @@ export class UserService {
   async findById(id: string): Promise<UserDocument> {
     const user = await this.userRepository.findById(id);
     if (!user) {
-      throw new UserNotFoundError();
+      throw new UserNotFoundException();
     }
     return user;
   }
