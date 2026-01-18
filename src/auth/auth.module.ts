@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 
-import { AuthHttpService } from '@app/auth/ui/auth-http.service';
+import { AuthHttpService } from '@app/auth/infrastructure/auth-http.service';
 import { AuthGuard } from '@app/auth/ui/guards/auth.guard';
 import { ConfigModule } from '@app/config/config.module';
 import { ConfigService } from '@app/config/config.service';
