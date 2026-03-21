@@ -1,9 +1,7 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 
 import { AuthHttpService } from '@app/auth/infrastructure/auth-http.service';
-import { AuthGuard } from '@app/auth/ui/guards/auth.guard';
 import { ConfigModule } from '@app/config/config.module';
 import { ConfigService } from '@app/config/config.service';
 import { UserModule } from '@app/user/user.module';
@@ -25,14 +23,7 @@ import { AuthController } from './ui/auth.controller';
     UserModule,
     ConfigModule,
   ],
-  providers: [
-    AuthService,
-    AuthHttpService,
-    {
-      provide: APP_GUARD,
-      useClass: AuthGuard,
-    },
-  ],
+  providers: [AuthService, AuthHttpService],
   controllers: [AuthController],
 })
 export class AuthModule {}

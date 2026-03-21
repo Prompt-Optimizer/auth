@@ -29,9 +29,9 @@ export class AuthService {
     const hashedPassword = await argon2.hash(dto.password);
     const user = await this.userService.create({ ...dto, password: hashedPassword });
     const payload = { sub: user._id.toString() };
+
     return {
-      accessToken: await this.jwtService.signAsync({ payload }),
-      refreshToken: await this.jwtService.signAsync(payload, { expiresIn: this.configService.jwt.expiresInRefresh }),
+      ...(await this.generateTokens(payload)),
       user,
     };
   }
@@ -42,29 +42,49 @@ export class AuthService {
       throw new InvalidPasswordException();
     }
     const payload = { sub: user._id.toString() };
+
     return {
-      accessToken: await this.jwtService.signAsync(payload),
-      refreshToken: await this.jwtService.signAsync(payload, { expiresIn: this.configService.jwt.expiresInRefresh }),
+      ...(await this.generateTokens(payload)),
       user,
     };
   }
 
-  async refreshTokens(accessToken: string, refreshToken: string): Promise<Tokens & { userId: string }> {
+  async verifyToken(token: string): Promise<JwtPayload> {
+    try {
+      return await this.jwtService.verifyAsync<JwtPayload>(token, {
+        ignoreExpiration: true,
+      });
+    } catch (err) {
+      throw new InvalidTokensException();
+    }
+  }
+
+  async refreshTokens({ accessToken, refreshToken }: Partial<Tokens>): Promise<Tokens & { userId: string }> {
+    if (!accessToken || !refreshToken) {
+      throw new InvalidTokensException();
+    }
+
     try {
       const accessPayload = await this.jwtService.verifyAsync<JwtPayload>(accessToken, {
         ignoreExpiration: true,
       });
-      const refreshPayload = await this.jwtService.verifyAsync<JwtPayload>(refreshToken);
+      await this.jwtService.verifyAsync<JwtPayload>(refreshToken);
+      const payload = { sub: accessPayload.sub };
 
       return {
-        accessToken: await this.jwtService.signAsync(accessPayload),
-        refreshToken: await this.jwtService.signAsync(refreshPayload, {
-          expiresIn: this.configService.jwt.expiresInRefresh,
-        }),
+        ...(await this.generateTokens(payload)),
+
         userId: accessPayload.sub,
       };
     } catch (err) {
       throw new InvalidTokensException();
     }
+  }
+
+  private async generateTokens(payload: object): Promise<Tokens> {
+    return {
+      accessToken: await this.jwtService.signAsync(payload),
+      refreshToken: await this.jwtService.signAsync(payload, { expiresIn: this.configService.jwt.expiresInRefresh }),
+    };
   }
 }

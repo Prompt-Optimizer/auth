@@ -1,10 +1,12 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from '@nestjs/common';
 import * as Fastify from 'fastify';
 
 import { AuthHttpService } from '@app/auth/infrastructure/auth-http.service';
 import { AuthService } from '@app/auth/services/auth.service';
 import { SignInDto } from '@app/auth/ui/dto/sign-in.dto';
 import { SignUpDto } from '@app/auth/ui/dto/sign-up.dto';
+import { AuthGuard } from '@app/auth/ui/guards/auth.guard';
+import { User } from '@app/common/decorators/get-user.decorator';
 import { Public } from '@app/common/decorators/public.decorator';
 import { UserResponseDto } from '@app/user/ui/dto/user.response.dto';
 import { UserMapper } from '@app/user/ui/mappers/user.mapper';
@@ -43,10 +45,23 @@ export class AuthController {
     return UserMapper.toResponse(data.user);
   }
 
-  @Get('verify')
-  verify(@Req() request: Fastify.FastifyRequest, @Res() reply: Fastify.FastifyReply): void {
-    const userId = request['user_id'] as string;
+  @Public()
+  @Post('refresh')
+  async refreshTokens(
+    @Req() request: Fastify.FastifyRequest,
+    @Res({ passthrough: true }) reply: Fastify.FastifyReply,
+  ): Promise<void> {
+    const tokens = this.authHttpService.getAuthCookies(request);
 
-    reply.header('user-id', userId).send(HttpStatus.NO_CONTENT);
+    const { accessToken, refreshToken } = await this.authService.refreshTokens(tokens);
+
+    this.authHttpService.setAuthCookies(reply, { accessToken, refreshToken });
+  }
+
+  @Get('verify')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  verify(@User() userId: string, @Res({ passthrough: true }) reply: Fastify.FastifyReply): void {
+    reply.header('user-id', userId);
   }
 }
