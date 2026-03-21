@@ -1,10 +1,24 @@
 import { Injectable } from '@nestjs/common';
-import { FastifyReply } from 'fastify';
+import { FastifyReply, FastifyRequest } from 'fastify';
+
+import { TokenType } from '@app/auth/enums/token-type.enum';
+import { Tokens } from '@app/auth/types/tokens.interface';
 
 @Injectable()
 export class AuthHttpService {
-  setAuthCookies(response: FastifyReply, tokens: { accessToken: string; refreshToken: string }): void {
-    response.setCookie('access_token', tokens.accessToken, { httpOnly: true, path: '/' });
-    response.setCookie('refresh_token', tokens.refreshToken, { httpOnly: true, path: '/' });
+  setAuthCookies(response: FastifyReply, tokens: Tokens): void {
+    response.setCookie(TokenType.ACCESS_TOKEN, tokens.accessToken, { httpOnly: true, path: '/', secure: 'auto' });
+    response.setCookie(TokenType.REFRESH_TOKEN, tokens.refreshToken, {
+      httpOnly: true,
+      path: '/api/v1/auth/refresh',
+      secure: 'auto',
+    });
+  }
+
+  getAuthCookies(request: FastifyRequest): Partial<Tokens> {
+    return {
+      accessToken: request.cookies[TokenType.ACCESS_TOKEN],
+      refreshToken: request.cookies[TokenType.REFRESH_TOKEN],
+    };
   }
 }

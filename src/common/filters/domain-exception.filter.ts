@@ -15,7 +15,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
     reply.status(mapped.status).send({
       message: exception.message,
       statusCode: mapped.status,
-      timestamp: new Date().toTimeString(),
+      timestamp: Date.now(),
     });
   }
 }

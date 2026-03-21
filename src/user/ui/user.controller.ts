@@ -1,5 +1,7 @@
 import { Body, Controller, Get, Patch } from '@nestjs/common';
 
+import { User } from '@app/common/decorators/get-user.decorator';
+
 import { UserService } from '../services/user.service';
 
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -11,14 +13,13 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Get('/me')
-  // TODO add decorator for getting userId
-  async getMe(userId: string): Promise<UserResponseDto> {
+  async getMe(@User() userId: string): Promise<UserResponseDto> {
     const user = await this.userService.findById(userId);
     return UserMapper.toResponse(user);
   }
 
   @Patch()
-  async updateUser(userId: string, @Body() updateUserDto: UpdateUserDto): Promise<void> {
+  async updateUser(@User() userId: string, @Body() updateUserDto: UpdateUserDto): Promise<void> {
     await this.userService.update(userId, updateUserDto);
   }
 }
