@@ -3,6 +3,7 @@ import * as Fastify from 'fastify';
 
 import { AuthHttpService } from '@app/auth/infrastructure/auth-http.service';
 import { AuthService } from '@app/auth/services/auth.service';
+import { GoogleAuthDto } from '@app/auth/ui/dto/google.dto';
 import { SignInDto } from '@app/auth/ui/dto/sign-in.dto';
 import { SignUpDto } from '@app/auth/ui/dto/sign-up.dto';
 import { AuthGuard } from '@app/auth/ui/guards/auth.guard';
@@ -39,6 +40,19 @@ export class AuthController {
     @Res({ passthrough: true }) reply: Fastify.FastifyReply,
   ): Promise<UserResponseDto> {
     const data = await this.authService.signIn(signInDto);
+
+    this.authHttpService.setAuthCookies(reply, data);
+
+    return UserMapper.toResponse(data.user);
+  }
+
+  @Public()
+  @Post('google')
+  async googleLogin(
+    @Body() body: GoogleAuthDto,
+    @Res({ passthrough: true }) reply: Fastify.FastifyReply,
+  ): Promise<UserResponseDto> {
+    const data = await this.authService.loginWithGoogle(body.token);
 
     this.authHttpService.setAuthCookies(reply, data);
 

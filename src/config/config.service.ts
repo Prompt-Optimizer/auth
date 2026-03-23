@@ -12,6 +12,9 @@ export class ConfigService {
     expiresInAccess: number;
     expiresInRefresh: number;
   };
+  google: {
+    clientId: string;
+  };
 
   constructor(private readonly nestConfigService: NestConfigService) {
     this.port = nestConfigService.get('PORT') ?? 3000;
@@ -22,6 +25,9 @@ export class ConfigService {
       secret: nestConfigService.get('JWT_SECRET')!,
       expiresInAccess: nestConfigService.get('JWT_EXPIRES_ACCESS')!,
       expiresInRefresh: nestConfigService.get('JWT_EXPIRES_REFRESH')!,
+    };
+    this.google = {
+      clientId: nestConfigService.get('GOOGLE_CLIENT_ID')!,
     };
   }
 }

@@ -6,4 +6,5 @@ export const validationSchema = Joi.object({
   MONGO_URI: Joi.string().required(),
   JWT_EXPIRES_ACCESS: Joi.number().required(),
   JWT_EXPIRES_REFRESH: Joi.number().required(),
+  GOOGLE_CLIENT_ID: Joi.string().required(),
 });

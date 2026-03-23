@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import argon2 from 'argon2';
 
+import { GoogleService } from '@app/auth/services/google.service';
 import { JwtPayload } from '@app/auth/types/jwt-payload.interface';
 import { Tokens } from '@app/auth/types/tokens.interface';
 import { SignInDto } from '@app/auth/ui/dto/sign-in.dto';
@@ -12,12 +13,14 @@ import { UserExistsException } from '@app/common/exceptions/user-exists.exceptio
 import { ConfigService } from '@app/config/config.service';
 import { UserDocument } from '@app/user/infrastructure/user.schema';
 import { UserService } from '@app/user/services/user.service';
+import { UserNotFoundException } from '@app/common/exceptions';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly userService: UserService,
     private readonly configService: ConfigService,
+    private readonly googleService: GoogleService,
     private readonly jwtService: JwtService,
   ) {}
 
@@ -38,11 +41,31 @@ export class AuthService {
 
   async signIn(dto: SignInDto): Promise<Tokens & { user: UserDocument }> {
     const user = await this.userService.findByEmail(dto.email);
-    if (!(await argon2.verify(user.password, dto.password))) {
+    if (!user.password || !(await argon2.verify(user.password, dto.password))) {
       throw new InvalidPasswordException();
     }
     const payload = { sub: user._id.toString() };
 
+    return {
+      ...(await this.generateTokens(payload)),
+      user,
+    };
+  }
+
+  async loginWithGoogle(token: string): Promise<Tokens & { user: UserDocument }> {
+    const googleUser = await this.googleService.verifyToken(token);
+    let user: UserDocument;
+
+    try {
+      user = await this.userService.findByGoogleId(googleUser.googleId);
+    } catch (err) {
+      if (err instanceof UserNotFoundException) {
+        user = await this.userService.create(googleUser);
+      }
+      throw err;
+    }
+
+    const payload = { sub: user._id.toString() };
     return {
       ...(await this.generateTokens(payload)),
       user,
