@@ -11,7 +11,7 @@ export class UserRepository {
   constructor(@InjectModel(User.name) private model: Model<User>) {}
 
   create(data: UserParams): Promise<UserDocument> {
-    return this.model.create(data);
+    return this.model.create({ ...data, google_id: data.googleId });
   }
 
   async findByEmail(email: string): Promise<UserDocument | null> {
@@ -24,6 +24,14 @@ export class UserRepository {
 
   async findById(id: string): Promise<UserDocument | null> {
     return this.model.findById(id).exec();
+  }
+
+  async findByGoogle(googleId: string): Promise<UserDocument | null> {
+    return this.model
+      .findOne({
+        google_id: googleId,
+      })
+      .exec();
   }
 
   async update(id: string, data: Partial<Omit<UserParams, 'email' | 'password'>>): Promise<void> {

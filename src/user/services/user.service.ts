@@ -30,6 +30,14 @@ export class UserService {
     return user;
   }
 
+  async findByGoogleId(googleId: string): Promise<UserDocument> {
+    const user = await this.userRepository.findByGoogle(googleId);
+    if (!user) {
+      throw new UserNotFoundException();
+    }
+    return user;
+  }
+
   async update(id: string, data: Partial<Omit<UserParams, 'email'>>): Promise<void> {
     await this.userRepository.update(id, data);
   }

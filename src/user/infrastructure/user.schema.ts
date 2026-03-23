@@ -11,11 +11,14 @@ export class User {
   @Prop()
   name: string;
 
-  @Prop()
-  password: string;
-
   @Prop({ default: false })
   is_confirmed: boolean;
+
+  @Prop({ required: false })
+  password?: string;
+
+  @Prop({ required: false, unique: true })
+  google_id?: string;
 
   @Prop({ required: false })
   avatar_url?: string;
