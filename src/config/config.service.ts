@@ -15,6 +15,13 @@ export class ConfigService {
   google: {
     clientId: string;
   };
+  notification: {
+    url: string;
+    exchange: {
+      name: string;
+      type: string;
+    };
+  };
 
   constructor(private readonly nestConfigService: NestConfigService) {
     this.port = nestConfigService.get('PORT') ?? 3000;
@@ -28,6 +35,13 @@ export class ConfigService {
     };
     this.google = {
       clientId: nestConfigService.get('GOOGLE_CLIENT_ID')!,
+    };
+    this.notification = {
+      url: nestConfigService.get('RMQ_SHARED_URL')!,
+      exchange: {
+        name: nestConfigService.get('RMQ_NOTIFICATION_EXCHANGE_NAME')!,
+        type: nestConfigService.get('RMQ_NOTIFICATION_EXCHANGE_TYPE') ?? 'topic',
+      },
     };
   }
 }

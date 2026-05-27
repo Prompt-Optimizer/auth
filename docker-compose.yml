@@ -9,12 +9,12 @@ services:
     volumes:
       - ./:/usr/src/app
     networks:
-      prompt_optimization_net:
+      optimization_network:
 
   mongodb:
     image: mongo:8.0
     ports:
-      - "27017:27017"
+      - "27018:27017"
     environment:
       - MONGO_INITDB_ROOT_USERNAME=admin
       - MONGO_INITDB_ROOT_PASSWORD=password
@@ -22,11 +22,11 @@ services:
     volumes:
       - mongodb_data:/data/db
     networks:
-      prompt_optimization_net:
+      optimization_network:
 
 networks:
-  prompt_optimization_net:
-    name: prompt_optimization_net
+  optimization_network:
+    name: optimization_network
     external: true
 
 volumes:

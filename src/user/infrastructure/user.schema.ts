@@ -17,7 +17,7 @@ export class User {
   @Prop({ required: false })
   password?: string;
 
-  @Prop({ required: false, unique: true })
+  @Prop({ required: false, unique: true, sparse: true })
   google_id?: string;
 
   @Prop({ required: false })
