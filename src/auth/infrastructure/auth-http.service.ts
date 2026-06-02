@@ -15,6 +15,11 @@ export class AuthHttpService {
     });
   }
 
+  clearAuthCookies(response: FastifyReply): void {
+    response.clearCookie(TokenType.ACCESS_TOKEN, { path: '/', secure: 'auto' });
+    response.clearCookie(TokenType.REFRESH_TOKEN, { path: '/api/v1/auth/refresh', secure: 'auto' });
+  }
+
   getAuthCookies(request: FastifyRequest): Partial<Tokens> {
     return {
       accessToken: request.cookies[TokenType.ACCESS_TOKEN],
