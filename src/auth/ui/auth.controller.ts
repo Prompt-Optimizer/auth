@@ -60,6 +60,13 @@ export class AuthController {
   }
 
   @Public()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Post('sign-out')
+  signOut(@Res({ passthrough: true }) reply: Fastify.FastifyReply): void {
+    this.authHttpService.clearAuthCookies(reply);
+  }
+
+  @Public()
   @Post('refresh')
   async refreshTokens(
     @Req() request: Fastify.FastifyRequest,
